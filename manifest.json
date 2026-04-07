@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Aromi Eventos — Hacer un Pedido</title>
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#5a1f1f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Aromi" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bordo:     #5a1f1f;
+      --bordo-dk:  #3d1515;
+      --bordo-lt:  #7a3030;
+      --crema:     #f2ede6;
+      --crema-dk:  #e8e0d0;
+      --negro:     #111111;
+      --dorado:    #a07040;
+      --dorado-lt: #c49060;
+      --blanco:    #ffffff;
+      --muted:     #7a6a5a;
+      --border:    #d8cfc0;
+      --card:      #ffffff;
+      --shadow:    rgba(90,31,31,0.10);
+    }
+
+    body {
+      background: var(--crema);
+      font-family: 'Jost', sans-serif;
+      color: var(--negro);
+      min-height: 100vh;
+      padding-bottom: 80px;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: var(--bordo);
+      color: var(--crema);
+      text-align: center;
+      padding: 48px 24px 40px;
+      position: relative;
+      overflow: hidden;
+    }
+    header::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 20% 50%, rgba(160,112,64,0.15) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 30%, rgba(90,31,31,0.4) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    header::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--dorado), transparent);
+    }
+
+    /* Logo SVG recreado en CSS */
+    .logo-wrap {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .logo-svg {
+      width: 220px;
+      height: auto;
+      filter: drop-shadow(0 2px 12px rgba(0,0,0,0.25));
+    }
+    .header-sub {
+      font-family: 'Jost', sans-serif;
+      font-size: 11px;
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      color: var(--dorado-lt);
+      font-weight: 500;
+      position: relative;
+      z-index: 1;
+    }
+    .header-desc {
+      margin-top: 10px;
+      color: rgba(242,237,230,0.6);
+      font-size: 14px;
+      font-weight: 300;
+      position: relative;
+      z-index: 1;
+    }
+    .header-instagram {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 18px;
+      padding: 8px 18px;
+      border-radius: 30px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.18);
+      color: rgba(242,237,230,0.80);
+      font-size: 13px;
+      font-weight: 400;
+      text-decoration: none;
+      transition: all 0.25s;
+      position: relative;
+      z-index: 1;
+      letter-spacing: 0.3px;
+    }
+    .header-instagram:hover {
+      background: linear-gradient(135deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    /* ── CONTAINER ── */
+    .container {
+      max-width: 660px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* ── TIPO DE PEDIDO ── */
+    .tipo-pedido {
+      display: flex;
+      gap: 12px;
+      margin: 28px 0 0;
+    }
+    .tipo-btn {
+      flex: 1;
+      padding: 14px 12px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      background: var(--card);
+      font-family: 'Jost', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .tipo-btn.active {
+      border-color: var(--bordo);
+      color: var(--bordo);
+      background: #f9f0f0;
+      box-shadow: 0 2px 12px rgba(90,31,31,0.10);
+    }
+    .tipo-btn svg { flex-shrink: 0; }
+
+    /* ── CARD ── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px 24px;
+      margin-top: 20px;
+      box-shadow: 0 2px 16px var(--shadow);
+      animation: fadeUp 0.45s ease both;
+    }
+    .card:nth-child(1) { animation-delay: 0.05s; }
+    .card:nth-child(2) { animation-delay: 0.12s; }
+    .card:nth-child(3) { animation-delay: 0.19s; }
+    .card:nth-child(4) { animation-delay: 0.26s; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .card-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--negro);
+    }
+    .card-title .num {
+      background: var(--bordo);
+      color: var(--crema);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      font-family: 'Jost', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* ── INPUTS ── */
+    label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    input[type="text"], textarea, select {
+      width: 100%;
+      padding: 13px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-family: 'Jost', sans-serif;
+      font-size: 15px;
+      color: var(--negro);
+      background: var(--crema);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      margin-bottom: 18px;
+    }
+    input[type="text"]:focus, textarea:focus, select:focus {
+      border-color: var(--bordo);
+      box-shadow: 0 0 0 3px rgba(90,31,31,0.08);
+      background: #fff;
+    }
+    textarea { resize: vertical; min-height: 90px; }
+
+    /* ── BÚSQUEDA ── */
+    .search-wrap {
+      position: relative;
+      margin-bottom: 20px;
+    }
+    .search-wrap input {
+      padding-left: 42px;
+      margin-bottom: 0;
+    }
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+    .search-clear {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1;
+      display: none;
+      padding: 2px 6px;
+    }
+    .search-clear.visible { display: block; }
+
+    /* ── CATEGORÍA HEADER ── */
+    .cat-header {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1rem;
+      font-weight: 700;
+      font-style: italic;
+      color: var(--bordo);
+      margin: 22px 0 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--crema-dk);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      letter-spacing: 0.2px;
+    }
+    .cat-header:first-child { margin-top: 0; }
+    .cat-no-results {
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      font-style: italic;
+      padding: 20px 0;
+    }
+
+    /* ── MENU ITEMS ── */
+    .menu-grid { display: flex; flex-direction: column; gap: 10px; }
+    .menu-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: var(--crema);
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+      gap: 10px;
+    }
+    .menu-item.active {
+      border-color: var(--bordo);
+      background: #fdf5f5;
+      box-shadow: 0 2px 10px rgba(90,31,31,0.08);
+    }
+    .menu-item-info { flex: 1; min-width: 0; }
+    .menu-item-name {
+      font-weight: 400;
+      font-size: 14.5px;
+      line-height: 1.4;
+      color: var(--negro);
+    }
+    .menu-item-price {
+      font-size: 13px;
+      color: var(--dorado);
+      font-weight: 600;
+      margin-top: 3px;
+      letter-spacing: 0.2px;
+    }
+    .qty-control {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .qty-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      background: var(--blanco);
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--bordo);
+      transition: all 0.15s;
+      user-select: none;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .qty-btn:hover { background: var(--bordo); border-color: var(--bordo); color: #fff; }
+    .qty-num {
+      font-size: 16px;
+      font-weight: 600;
+      min-width: 22px;
+      text-align: center;
+      color: var(--bordo);
+    }
+
+    /* ── RESUMEN ── */
+    .resumen-box {
+      background: var(--bordo);
+      color: var(--crema);
+      border-radius: 16px;
+      padding: 24px;
+      margin-top: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+    .resumen-box::before {
+      content: '';
+      position: absolute;
+      top: -30px; right: -30px;
+      width: 120px; height: 120px;
+      border-radius: 50%;
+      background: rgba(160,112,64,0.15);
+      pointer-events: none;
+    }
+    .resumen-box h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+      color: var(--dorado-lt);
+      letter-spacing: 0.5px;
+    }
+    .resumen-linea {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      margin-bottom: 9px;
+      opacity: 0.88;
+      gap: 8px;
+    }
+    .resumen-linea span:first-child {
+      flex: 1;
+      min-width: 0;
+    }
+    .resumen-linea span:last-child {
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .resumen-total {
+      border-top: 1px solid rgba(255,255,255,0.15);
+      margin-top: 14px;
+      padding-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 17px;
+    }
+    .resumen-empty {
+      font-size: 13px;
+      opacity: 0.45;
+      font-style: italic;
+    }
+
+    /* ── BOTÓN WHATSAPP ── */
+    .btn-whatsapp {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 18px;
+      background: #25d366;
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      font-family: 'Jost', sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 16px;
+      transition: background 0.2s, transform 0.1s;
+      box-shadow: 0 4px 20px rgba(37,211,102,0.32);
+      letter-spacing: 0.3px;
+    }
+    .btn-whatsapp:hover { background: #1ebe5c; }
+    .btn-whatsapp:active { transform: scale(0.98); }
+
+    /* ── ERROR ── */
+    .error-msg {
+      background: #fff0f0;
+      border: 1px solid rgba(90,31,31,0.25);
+      color: var(--bordo);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 14px;
+      margin-top: 14px;
+      display: none;
+    }
+
+    /* ── BADGE dirección entrega (condicional) ── */
+    #campoEntrega { display: none; }
+    #campoEntrega.visible { display: block; }
+
+    /* ── DIVISOR ── */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 28px 0 4px;
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ── BANNER INSTALAR PWA ── */
+    #installBanner {
+      display: none;
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 32px);
+      max-width: 628px;
+      background: var(--bordo);
+      color: var(--crema);
+      border-radius: 14px;
+      padding: 14px 18px;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 4px 24px rgba(90,31,31,0.35);
+      z-index: 999;
+      font-size: 14px;
+    }
+    #installBanner .install-text { flex: 1; line-height: 1.4; }
+    #installBanner .install-text strong { display: block; font-size: 15px; margin-bottom: 2px; }
+    #installBanner .btn-install {
+      background: var(--dorado);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 16px;
+      font-family: 'Jost', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    #installBanner .btn-close {
+      background: none;
+      border: none;
+      color: rgba(242,237,230,0.6);
+      font-size: 20px;
+      cursor: pointer;
+      padding: 0 4px;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+  </style>
+</head>
+<body>
+
+<!-- BANNER INSTALAR APP -->
+<div id="installBanner">
+  <div class="install-text">
+    <strong>📲 Instalá la app</strong>
+    Accedé más rápido desde tu pantalla de inicio
+  </div>
+  <button class="btn-install" onclick="instalarApp()">Instalar</button>
+  <button class="btn-close" onclick="cerrarBanner()">×</button>
+</div>
+
+<header>
+  <div class="logo-wrap">
+    <!-- Logo Aromi recreado en SVG inline -->
+    <svg class="logo-svg" viewBox="0 0 320 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Llamas (símbolo central entre la O) -->
+      <g transform="translate(148, 8)">
+        <!-- llama izquierda -->
+        <path d="M8 52 C6 40, 2 32, 6 20 C7 28, 10 32, 9 40 C12 30, 14 18, 10 8 C14 18, 18 28, 14 40 C16 32, 18 26, 20 20 C19 32, 16 40, 18 52 Z" fill="#f2ede6" opacity="0.9"/>
+      </g>
+      <!-- Texto AROMI en Cormorant style aproximado -->
+      <text x="50%" y="72" text-anchor="middle"
+        font-family="'Cormorant Garamond', Georgia, serif"
+        font-size="62" font-weight="600" letter-spacing="8"
+        fill="#f2ede6">AROMI</text>
+      <!-- Subrayado dorado fino -->
+      <line x1="60" y1="80" x2="260" y2="80" stroke="#a07040" stroke-width="0.8" opacity="0.6"/>
+    </svg>
+    <span class="header-sub">Eventos &amp; Gastronomía</span>
+  </div>
+  <p class="header-desc">Completá el formulario y te respondemos por WhatsApp</p>
+  <a class="header-instagram" href="https://www.instagram.com/aromi.eventos_hpcc" target="_blank" rel="noopener">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+    </svg>
+    @aromi.eventos_hpcc
+  </a>
+</header>
+
+<div class="container">
+
+  <!-- TIPO DE PEDIDO -->
+  <div class="tipo-pedido">
+    <button class="tipo-btn active" id="btnSalon" onclick="setTipo('salon')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+      </svg>
+      <span>Lo voy a buscar <em style="font-style:normal;font-size:11px;opacity:0.7;display:block;letter-spacing:0.5px">Take away</em></span>
+    </button>
+    <button class="tipo-btn" id="btnLlevar" onclick="setTipo('llevar')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/>
+      </svg>
+      <span>Lo llevamos a tu casa <em style="font-style:normal;font-size:11px;opacity:0.7;display:block;letter-spacing:0.5px">Delivery</em></span>
+    </button>
+  </div>
+
+  <!-- DATOS PERSONALES -->
+  <div class="card">
+    <div class="card-title"><span class="num">1</span> Tus datos</div>
+    <label for="nombre">Nombre</label>
+    <input type="text" id="nombre" placeholder="¿Cómo te llamás?" />
+    <label for="mesa">Dirección</label>
+    <input type="text" id="mesa" placeholder="Ej: Av. Corrientes 1234, José C. Paz" />
+    <div id="campoEntrega" style="display:none">
+    </div>
+  </div>
+
+  <!-- MENÚ -->
+  <div class="card">
+    <div class="card-title"><span class="num">2</span> Elegí tus platos</div>
+    <div class="search-wrap">
+      <svg class="search-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <input type="text" id="searchInput" placeholder="Buscar un plato..." oninput="filtrarMenu()" />
+      <button class="search-clear" id="searchClear" onclick="limpiarBusqueda()">×</button>
+    </div>
+    <div class="menu-grid" id="menuGrid"></div>
+  </div>
+
+  <!-- COMENTARIOS -->
+  <div class="card">
+    <div class="card-title"><span class="num">3</span> Comentarios</div>
+    <label for="comentarios">Aclaraciones o pedidos especiales</label>
+    <textarea id="comentarios" placeholder="Sin cebolla, alergia a..., punto de cocción, etc."></textarea>
+  </div>
+
+  <!-- RESUMEN -->
+  <div class="resumen-box" id="resumenBox">
+    <h3>✦ Tu pedido</h3>
+    <div id="resumenContenido"><p class="resumen-empty">Todavía no elegiste nada.</p></div>
+  </div>
+
+  <div class="error-msg" id="errorMsg"></div>
+
+  <button class="btn-whatsapp" onclick="enviarPedido()">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
+      <path d="M12 0C5.373 0 0 5.373 0 12c0 2.123.554 4.118 1.527 5.849L.057 23.998l6.305-1.651A11.937 11.937 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.818 9.818 0 01-5.012-1.374l-.36-.214-3.732.979 1.001-3.652-.235-.374A9.819 9.819 0 012.182 12C2.182 6.58 6.58 2.182 12 2.182c5.419 0 9.818 4.398 9.818 9.818 0 5.419-4.399 9.818-9.818 9.818z"/>
+    </svg>
+    Confirmar pedido por WhatsApp
+  </button>
+
+</div>
+
+<script>
+  const TU_WHATSAPP = "5491168718017";
+
+  const MENU_CATEGORIAS = [
+    { categoria: "🥗 Entradas", items: [
+      { id: 1,  nombre: "Empanada de carne cortada a cuchillo (frita)", precio: 3500 },
+      { id: 2,  nombre: "Chorizo o morcilla", precio: 6000 },
+      { id: 3,  nombre: "Choripán", precio: 6500 },
+      { id: 4,  nombre: "Tortilla", precio: 13000 },
+      { id: 5,  nombre: "Tortilla papa y cebolla", precio: 15000 },
+      { id: 6,  nombre: "Tortilla a la española", precio: 18000 },
+      { id: 7,  nombre: "Tortilla de verdura", precio: 18000 },
+      { id: 8,  nombre: "Muzzarelitas a la milanesa sobre coulis de tomate", precio: 9500 },
+      { id: 9,  nombre: "Berenjenas del bosque (grilladas, morrones, jamón crudo, mozzarella)", precio: 15000 },
+      { id: 10, nombre: "Provoleta al oreganato", precio: 9900 },
+      { id: 11, nombre: "Provoleta con verdeo, cebolla y panceta", precio: 12000 },
+      { id: 12, nombre: "Provoleta con jamón, tomatitos secos y morrones", precio: 12000 },
+      { id: 13, nombre: "Burrata sobre rúcula y tomatitos secos", precio: 18000 },
+      { id: 14, nombre: "Burrata con jamón crudo, tomatitos secos y rúcula", precio: 21000 },
+      { id: 15, nombre: "Rabas a la romana", precio: 20000 },
+      { id: 16, nombre: "Langostinos rebozados al panko con salsas (6 u.)", precio: 21000 },
+      { id: 17, nombre: "Tiradito de salmón con crocantes de batata y miel de maracuyá", precio: 23000 },
+      { id: 18, nombre: "Ceviche pasión (salmón, palta, mango, batata, miel de maracuyá)", precio: 23000 },
+    ]},
+    { categoria: "🥬 Ensaladas", items: [
+      { id: 19, nombre: "Allegra (palta, tomates secos, espinacas, almendras, cous cous, langostinos)", precio: 22000 },
+      { id: 20, nombre: "Contadina (lechugas, rúcula, crutons, champignones, parmesano, panceta)", precio: 20000 },
+      { id: 21, nombre: "Sushi salad (arroz de sushi, queso phila, palta, mango, salmón o pollo)", precio: 22000 },
+      { id: 22, nombre: "Sofía (verdes, salmón ahumado, cherry, aceitunas, alcaparras)", precio: 22000 },
+      { id: 23, nombre: "César (lechugas, aderezo césar, pollo, crutons)", precio: 20000 },
+      { id: 24, nombre: "Del chef (jamón, queso, palmitos, aceitunas, choclo)", precio: 22000 },
+      { id: 25, nombre: "Agustina (verdes, choclo, cherry, quinoa, albahaca, palta, tofu)", precio: 22000 },
+      { id: 26, nombre: "Mixta completa", precio: 9500 },
+    ]},
+    { categoria: "🍝 Pastas caseras", items: [
+      { id: 27, nombre: "Crepes de espinaca y queso a la crema gratinadas", precio: 20000 },
+      { id: 28, nombre: "Raviolones de verdura y ricotta (crema o fileto)", precio: 20000 },
+      { id: 29, nombre: "Ñoquis verdes soufflé a la crema o fileto", precio: 15000 },
+      { id: 30, nombre: "Spaghetti (crema o fileto)", precio: 15000 },
+      { id: 31, nombre: "Ñoquis verdes soufflé a la crema gratinados", precio: 20000 },
+      { id: 32, nombre: "Triangulitos de ternera con crema y hongos", precio: 24000 },
+      { id: 33, nombre: "Raviolones de cordero en su salsa", precio: 24000 },
+      { id: 34, nombre: "Sorrentinos de quesos con salsa rosa", precio: 22000 },
+      { id: 35, nombre: "Sorrentinos de calabaza con salsa 4 quesos", precio: 24000 },
+    ]},
+    { categoria: "🍚 Arroces y salteados", items: [
+      { id: 36, nombre: "Risotto Tía Pepina (azafranado, crema, espinacas, ave, champignones)", precio: 25000 },
+      { id: 37, nombre: "Chow suey de fideos con verduras y salsa de soja", precio: 17000 },
+      { id: 38, nombre: "Chop suey con pollo laqueado teriyaki", precio: 22000 },
+      { id: 39, nombre: "Chop suey con salmón sellado teriyaki", precio: 24000 },
+      { id: 40, nombre: "Chop suey con lomo laqueado teriyaki", precio: 24000 },
+      { id: 41, nombre: "Wok de pollo con verduras al estilo oriental", precio: 22000 },
+      { id: 42, nombre: "Wok de salmón con verduras al estilo oriental", precio: 24000 },
+      { id: 43, nombre: "Wok de lomo con verduras al estilo oriental", precio: 24000 },
+    ]},
+    { categoria: "🐟 Pescados", items: [
+      { id: 44, nombre: "Filet de merluza Tía Pepina (camarones, champignones, espinacas, crema)", precio: 25000 },
+      { id: 45, nombre: "Filet de merluza a la romana con papas natural", precio: 19000 },
+      { id: 46, nombre: "Filet de merluza al panko con espinacas a la crema", precio: 21000 },
+      { id: 47, nombre: "Salmón rosado grillé con espinacas salteadas", precio: 28000 },
+    ]},
+    { categoria: "🥩 Carnes", items: [
+      { id: 48, nombre: "Bife de chorizo", precio: 24000 },
+      { id: 49, nombre: "Lomo grillé", precio: 26000 },
+      { id: 50, nombre: "Asado banderita", precio: 26000 },
+      { id: 51, nombre: "Entrañita", precio: 30000 },
+      { id: 52, nombre: "Paliard de lomo con rúcula y parmesano", precio: 31000 },
+      { id: 53, nombre: "Escalopes de lomo a la napolitana con papas españolas", precio: 31000 },
+      { id: 54, nombre: "Lomo a la pimienta con papas a la crema", precio: 34000 },
+      { id: 55, nombre: "Lomo al champignon con papas noisette", precio: 34000 },
+      { id: 56, nombre: "1/4 pollo deshuesado grillé", precio: 11000 },
+      { id: 57, nombre: "Paliard de pollo con rúcula y parmesano", precio: 20000 },
+      { id: 58, nombre: "1/4 pollo al verdeo con papas noisette", precio: 23000 },
+      { id: 59, nombre: "1/4 pollo al ajillo con papas españolas", precio: 23000 },
+      { id: 60, nombre: "1/4 pollo al champignon con papas españolas", precio: 25000 },
+    ]},
+    { categoria: "🍽️ Minutas", items: [
+      { id: 61, nombre: "Milanesa de ternera", precio: 12000 },
+      { id: 62, nombre: "Milanesa de ternera napolitana", precio: 17000 },
+      { id: 63, nombre: "Suprema de pollo", precio: 12000 },
+      { id: 64, nombre: "Suprema de pollo napolitana", precio: 17000 },
+      { id: 65, nombre: "Omelette de jamón y queso", precio: 11000 },
+      { id: 66, nombre: "Revuelto gramajo", precio: 13000 },
+    ]},
+    { categoria: "🍔 Hamburguesas", items: [
+      { id: 67, nombre: "Hamburguesa cheddar, panceta, cebollas caramelizadas y pepinillos", precio: 22000 },
+      { id: 68, nombre: "Hamburguesa queso azul, cebolla caramelizada, panceta y rúcula", precio: 22000 },
+      { id: 69, nombre: "Hamburguesa provolone, rúcula y tomates confitados", precio: 22000 },
+    ]},
+    { categoria: "🍕 Pizzas a la parrilla", items: [
+      { id: 70, nombre: "Pizza mozzarella y aceitunas", precio: 16000 },
+      { id: 71, nombre: "Pizza doble mozzarella", precio: 18000 },
+      { id: 72, nombre: "Fugazzeta", precio: 18000 },
+      { id: 73, nombre: "Pizza Margarita (mozzarella, tomate, albahaca)", precio: 18000 },
+      { id: 74, nombre: "Pizza Napolitana (mozzarella, tomate, ajo)", precio: 18000 },
+      { id: 75, nombre: "Pizza Pepperoni (mozzarella y longaniza)", precio: 20000 },
+      { id: 76, nombre: "Pizza jamón y morrones", precio: 20000 },
+      { id: 77, nombre: "Pizza 4 quesos (mozzarella, provolone, roquefort, pategrás)", precio: 23000 },
+      { id: 78, nombre: "Pizza jamón crudo, rúcula y parmesano", precio: 23000 },
+      { id: 79, nombre: "Pizza veggie (mozzarella, espinacas, tomate, cebollas, zanahoria)", precio: 23000 },
+      { id: 80, nombre: "Pizza mozzarella, palmitos y salsa golf", precio: 25000 },
+    ]},
+    { categoria: "🌿 Opciones veggie", items: [
+      { id: 81, nombre: "Calabaza rellena de cebollas, choclo, crema y queso", precio: 17000 },
+      { id: 82, nombre: "Calabaza rellena de cebolla, choclo y verdeo (vegana)", precio: 17000 },
+      { id: 83, nombre: "Hamburguesa de lentejas con ensalada", precio: 15000 },
+      { id: 84, nombre: "Hamburguesa vegana apta celíacos con ensalada", precio: 15000 },
+      { id: 85, nombre: "Tarta de calabaza, queso y almendras con ensalada verde", precio: 12000 },
+      { id: 86, nombre: "Tarta de espinacas, cebolla y crema con ensalada verde", precio: 12000 },
+    ]},
+    { categoria: "🍟 Guarniciones", items: [
+      { id: 87, nombre: "Papas fritas", precio: 7000 },
+      { id: 88, nombre: "Papas a la española", precio: 7500 },
+      { id: 89, nombre: "Papas con cheddar, panceta y verdeo", precio: 14000 },
+      { id: 90, nombre: "Puré de papas", precio: 7000 },
+      { id: 91, nombre: "Puré de calabaza", precio: 7000 },
+      { id: 92, nombre: "Espinacas a la crema gratinadas al parmesano", precio: 9500 },
+      { id: 93, nombre: "Espinacas salteadas", precio: 9500 },
+      { id: 94, nombre: "Verduras al wok", precio: 9500 },
+    ]},
+    { categoria: "🍮 Postres", items: [
+      { id: 95, nombre: "Ensalada de frutas frescas", precio: 7000 },
+      { id: 96, nombre: "Flan casero", precio: 6000 },
+      { id: 97, nombre: "Helados varios gustos (apto celíacos)", precio: 7000 },
+      { id: 98, nombre: "Crocante tibio de manzanas con helado y salsa de frutos rojos", precio: 9000 },
+      { id: 99, nombre: "Panqueque de dulce de leche", precio: 9000 },
+      { id: 100, nombre: "Copa Tía Pepina (helado, merengue, crema, salsa naranja al cointreau)", precio: 9500 },
+      { id: 101, nombre: "Volcán de chocolate con helado", precio: 9000 },
+      { id: 102, nombre: "Queso y dulce", precio: 6500 },
+    ]},
+    { categoria: "☕ Bebidas", items: [
+      { id: 103, nombre: "Café Nespresso", precio: 3900 },
+      { id: 104, nombre: "Café express", precio: 3300 },
+      { id: 105, nombre: "Agua / Gaseosa", precio: 3900 },
+      { id: 106, nombre: "Stella Artois (porrón)", precio: 7000 },
+      { id: 107, nombre: "Corona (porrón)", precio: 7000 },
+      { id: 108, nombre: "Patagonia", precio: 15000 },
+      { id: 109, nombre: "Limonada en jarra con jengibre y menta", precio: 16000 },
+    ]},
+  ];
+
+  const MENU = MENU_CATEGORIAS.flatMap(c => c.items);
+  const cantidades = {};
+  let tipoPedido = 'salon';
+
+  MENU.forEach(item => { cantidades[item.id] = 0; });
+
+  // ── TIPO DE PEDIDO ──
+  function setTipo(tipo) {
+    tipoPedido = tipo;
+    document.getElementById('btnSalon').classList.toggle('active', tipo === 'salon');
+    document.getElementById('btnLlevar').classList.toggle('active', tipo === 'llevar');
+    const labelMesa = document.querySelector('label[for="mesa"]');
+    const inputMesa = document.getElementById('mesa');
+
+    if (tipo === 'llevar') {
+      labelMesa.textContent = 'Dirección de entrega';
+      inputMesa.placeholder = 'Calle, número, localidad';
+    } else {
+      labelMesa.textContent = 'Dirección donde retirás';
+      inputMesa.placeholder = 'Ej: Av. Corrientes 1234, José C. Paz';
+    }
+  }
+
+  // ── RENDER MENÚ ──
+  function renderMenu(filtro = '') {
+    const grid = document.getElementById('menuGrid');
+    grid.innerHTML = '';
+    const q = filtro.toLowerCase().trim();
+    let totalVisible = 0;
+
+    MENU_CATEGORIAS.forEach(cat => {
+      const itemsFiltrados = q
+        ? cat.items.filter(i => i.nombre.toLowerCase().includes(q))
+        : cat.items;
+
+      if (!itemsFiltrados.length) return;
+      totalVisible += itemsFiltrados.length;
+
+      const header = document.createElement('div');
+      header.className = 'cat-header';
+      header.textContent = cat.categoria;
+      grid.appendChild(header);
+
+      itemsFiltrados.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'menu-item' + (cantidades[item.id] > 0 ? ' active' : '');
+        div.id = `item-${item.id}`;
+        div.innerHTML = `
+          <div class="menu-item-info">
+            <div class="menu-item-name">${resaltarTexto(item.nombre, q)}</div>
+            <div class="menu-item-price">$${item.precio.toLocaleString('es-AR')}</div>
+          </div>
+          <div class="qty-control">
+            <button class="qty-btn" onclick="cambiarCantidad(${item.id}, -1)">−</button>
+            <span class="qty-num" id="qty-${item.id}">${cantidades[item.id]}</span>
+            <button class="qty-btn" onclick="cambiarCantidad(${item.id}, 1)">+</button>
+          </div>`;
+        grid.appendChild(div);
+      });
+    });
+
+    if (totalVisible === 0) {
+      grid.innerHTML = `<p class="cat-no-results">No encontramos "${filtro}" en el menú.</p>`;
+    }
+  }
+
+  function resaltarTexto(texto, q) {
+    if (!q) return texto;
+    const idx = texto.toLowerCase().indexOf(q);
+    if (idx === -1) return texto;
+    return texto.slice(0, idx) +
+      `<mark style="background:#f9e0d0;color:var(--bordo);border-radius:3px;padding:0 2px">${texto.slice(idx, idx + q.length)}</mark>` +
+      texto.slice(idx + q.length);
+  }
+
+  // ── BÚSQUEDA ──
+  function filtrarMenu() {
+    const val = document.getElementById('searchInput').value;
+    document.getElementById('searchClear').classList.toggle('visible', val.length > 0);
+    renderMenu(val);
+  }
+  function limpiarBusqueda() {
+    document.getElementById('searchInput').value = '';
+    document.getElementById('searchClear').classList.remove('visible');
+    renderMenu();
+  }
+
+  // ── CANTIDAD ──
+  function cambiarCantidad(id, delta) {
+    cantidades[id] = Math.max(0, cantidades[id] + delta);
+    const qtyEl = document.getElementById(`qty-${id}`);
+    if (qtyEl) qtyEl.textContent = cantidades[id];
+    const itemEl = document.getElementById(`item-${id}`);
+    if (itemEl) itemEl.classList.toggle('active', cantidades[id] > 0);
+    actualizarResumen();
+  }
+
+  // ── RESUMEN ──
+  function actualizarResumen() {
+    const contenido = document.getElementById('resumenContenido');
+    const seleccionados = MENU.filter(i => cantidades[i.id] > 0);
+    if (!seleccionados.length) {
+      contenido.innerHTML = '<p class="resumen-empty">Todavía no elegiste nada.</p>';
+      return;
+    }
+    let total = 0;
+    let html = '';
+    seleccionados.forEach(item => {
+      const subtotal = item.precio * cantidades[item.id];
+      total += subtotal;
+      html += `<div class="resumen-linea">
+        <span>${cantidades[item.id]}× ${item.nombre}</span>
+        <span>$${subtotal.toLocaleString('es-AR')}</span>
+      </div>`;
+    });
+    html += `<div class="resumen-total"><span>Total</span><span>$${total.toLocaleString('es-AR')}</span></div>`;
+    contenido.innerHTML = html;
+  }
+
+  // ── ERROR ──
+  function mostrarError(msg) {
+    const el = document.getElementById('errorMsg');
+    el.textContent = msg;
+    el.style.display = 'block';
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setTimeout(() => el.style.display = 'none', 4000);
+  }
+
+  // ── ENVIAR ──
+  function enviarPedido() {
+    const nombre = document.getElementById('nombre').value.trim();
+    const mesa = document.getElementById('mesa').value.trim();
+    const comentarios = document.getElementById('comentarios').value.trim();
+    const seleccionados = MENU.filter(i => cantidades[i.id] > 0);
+
+    if (!nombre) return mostrarError('Por favor ingresá tu nombre.');
+    if (!mesa) return mostrarError('Ingresá la dirección.');
+    if (!seleccionados.length) return mostrarError('Seleccioná al menos un plato del menú.');
+
+    let total = 0;
+    let detalle = seleccionados.map(item => {
+      const subtotal = item.precio * cantidades[item.id];
+      total += subtotal;
+      return `  • ${cantidades[item.id]}× ${item.nombre} — $${subtotal.toLocaleString('es-AR')}`;
+    }).join('\n');
+
+    const tipoTexto = tipoPedido === 'salon'
+      ? `📦 *Tipo:* Take away (lo pasa a buscar)\n📍 *Dirección:* ${mesa}`
+      : `🛵 *Tipo:* Delivery (lo llevamos a domicilio)\n🏠 *Dirección:* ${mesa}`;
+
+    const mensaje =
+`🌿 *AROMI EVENTOS — NUEVO PEDIDO*
+
+👤 *Cliente:* ${nombre}
+${tipoTexto}
+
+*Platos:*
+${detalle}
+
+💰 *Total estimado:* $${total.toLocaleString('es-AR')}${comentarios ? `\n\n💬 *Comentarios:* ${comentarios}` : ''}
+
+_Pedido enviado desde el formulario web_`;
+
+    const url = `https://wa.me/${TU_WHATSAPP}?text=${encodeURIComponent(mensaje)}`;
+    window.open(url, '_blank');
+  }
+
+  renderMenu();
+
+  // ── SERVICE WORKER (PWA) ──
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js')
+        .then(() => console.log('✅ Aromi PWA lista'))
+        .catch(err => console.log('SW error:', err));
+    });
+  }
+
+  // ── BANNER "INSTALAR APP" ──
+  let deferredPrompt;
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredPrompt = e;
+    const banner = document.getElementById('installBanner');
+    if (banner) banner.style.display = 'flex';
+  });
+  function instalarApp() {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(() => {
+      deferredPrompt = null;
+      const banner = document.getElementById('installBanner');
+      if (banner) banner.style.display = 'none';
+    });
+  }
+  function cerrarBanner() {
+    const banner = document.getElementById('installBanner');
+    if (banner) banner.style.display = 'none';
+  }
+  window.addEventListener('appinstalled', () => {
+    const banner = document.getElementById('installBanner');
+    if (banner) banner.style.display = 'none';
+  });
+</script>
+</body>
+</html>
